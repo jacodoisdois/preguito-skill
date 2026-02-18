@@ -1,0 +1,6 @@
+{
+  "name": "preguito-skill",
+  "description": "Teaches Claude Code the preguito (guito) lazy git CLI — command syntax, template rendering, shortcode system, and commit crafting. Includes a /guito-commit slash command and auto-rules for preguito projects.",
+  "version": "1.0.0",
+  "keywords": ["git", "preguito", "guito", "commit", "cli", "templates"]
+}

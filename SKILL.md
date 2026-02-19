@@ -196,48 +196,244 @@ guito c 55 f "add export endpoint"
 
 ## All Other Commands
 
+### `guito p` — Push
+**Alias:** `push`
+
 ```bash
-# Push
-guito p                        # git push
-guito pu                       # git push --set-upstream origin <branch>
+guito p       # git push
+guito push    # same
+```
 
-# Rebase
-guito r <branch>               # checkout branch → pull → rebase current onto it
-guito ri <count>               # interactive rebase for last N commits
-guito re <hash>                # edit rebase at specific commit hash
+### `guito pu` — Push upstream
 
-# Amend
-guito ap                       # amend last commit + force push
-guito apl                      # amend last commit + force-with-lease push
+```bash
+guito pu      # git push --set-upstream origin <current-branch>
+```
 
-# Undo
-guito u [count]                # soft reset last N commits, keep changes staged (default 1)
+Use on first push of a new branch.
 
-# Fixup
-guito cf <hash>                # create fixup commit targeting hash [-p] [-f]
+---
 
-# Branch
-guito sw <branch>              # switch to existing branch
-guito sw -n <branch>           # create and switch to new branch
+### `guito r <branch>` — Rebase
+**Alias:** `rebase`
 
-# Stash
-guito st [-m "msg"]            # stash changes
-guito stp                      # stash pop
-guito stl                      # stash list
+```bash
+guito r main          # checkout main → pull → rebase current branch onto main → back
+guito rebase develop  # same with alias
+```
 
-# Status / Diff
-guito s                        # git status --short
-guito d                        # diff [-s staged] [--stat] [-n name-only]
+Runs the full rebase workflow in one command: `checkout <branch>` → `pull` → go back → `rebase <branch>`.
 
-# Log / Search
-guito l [count]                # compact oneline log (default 10)
-guito f <keyword>              # search commits by message [-n number]
-guito t <tag>                  # commits since tag [-a all reachable]
+---
 
-# Config / Init
-guito cfg                      # show current config [--path] [--template]
-guito i                        # interactive setup wizard
-guito i --default              # write default config without prompts
+### `guito ri <count>` — Interactive rebase
+
+```bash
+guito ri 3    # git rebase -i HEAD~3  (interactive for last 3 commits)
+guito ri 5    # last 5 commits
+```
+
+---
+
+### `guito re <hash>` — Edit rebase at commit
+
+```bash
+guito re abc1234   # sets GIT_SEQUENCE_EDITOR to mark that commit as "edit"
+```
+
+---
+
+### `guito ap` — Amend + force push
+
+```bash
+guito ap    # git commit --amend --no-edit && git push --force
+```
+
+Use when you need to update the last commit and force push. Prefer `guito apl` for shared branches.
+
+---
+
+### `guito apl` — Amend + force-with-lease push
+
+```bash
+guito apl   # git commit --amend --no-edit && git push --force-with-lease
+```
+
+Safer than `guito ap` — fails if the remote has new commits that you haven't fetched, preventing accidental overwrites.
+
+---
+
+### `guito u [count]` — Undo commits
+**Alias:** `undo`
+
+```bash
+guito u       # undo last 1 commit, keep changes staged (git reset --soft HEAD~1)
+guito u 3     # undo last 3 commits, keep all changes staged
+guito undo 2  # same with alias
+```
+
+Changes remain staged after undo — you can re-commit or amend them.
+
+---
+
+### `guito cf <hash>` — Fixup commit
+
+| Flag | Description |
+|------|-------------|
+| `-p` / `--push` | Push after creating fixup |
+| `-f` / `--force` | Push with `--force-with-lease` after fixup |
+
+```bash
+guito cf abc1234         # git commit --fixup=abc1234
+guito cf abc1234 -p      # fixup then push
+guito cf abc1234 -f      # fixup then force-with-lease push
+```
+
+---
+
+### `guito sw <branch>` — Switch branch
+**Alias:** `switch`
+
+| Flag | Description |
+|------|-------------|
+| `-n` / `--new` | Create the branch if it doesn't exist |
+
+```bash
+guito sw main              # git checkout main
+guito sw -n feature/login  # git checkout -b feature/login
+guito switch develop        # same with alias
+```
+
+---
+
+### `guito st` — Stash
+
+| Flag | Description |
+|------|-------------|
+| `-m` / `--message <msg>` | Label for the stash entry |
+
+```bash
+guito st                          # git stash
+guito st -m "work in progress"    # git stash push -m "work in progress"
+```
+
+---
+
+### `guito stp` — Stash pop
+
+```bash
+guito stp    # git stash pop
+```
+
+---
+
+### `guito stl` — Stash list
+
+```bash
+guito stl    # git stash list
+```
+
+---
+
+### `guito s` — Status
+**Alias:** `status`
+
+```bash
+guito s       # git status --short
+guito status  # same
+```
+
+---
+
+### `guito d` — Diff
+**Alias:** `diff`
+
+| Flag | Description |
+|------|-------------|
+| `-s` / `--staged` | Show only staged changes (`git diff --staged`) |
+| `--stat` | Summary view with file names and change counts |
+| `-n` / `--name-only` | Show only changed file names |
+
+```bash
+guito d              # git diff (unstaged changes)
+guito d -s           # git diff --staged
+guito d --stat       # git diff --stat
+guito d -n           # git diff --name-only
+guito diff --staged  # same as -s, with alias
+```
+
+---
+
+### `guito l [count]` — Log
+**Alias:** `log`
+
+```bash
+guito l       # last 10 commits, oneline format
+guito l 5     # last 5 commits
+guito l 25    # last 25 commits
+guito log     # same with alias
+```
+
+---
+
+### `guito f <keyword>` — Find commits
+**Alias:** `find`
+
+| Flag | Description |
+|------|-------------|
+| `-n` / `--number <count>` | Limit number of results |
+
+```bash
+guito f "login"         # search all commits mentioning "login"
+guito f "feat" -n 5     # last 5 commits mentioning "feat"
+guito find "fix"        # same with alias
+```
+
+---
+
+### `guito t <tag>` — Commits since tag
+**Alias:** `tag`
+
+| Flag | Description |
+|------|-------------|
+| `-a` / `--all` | Include all commits reachable from tag |
+
+```bash
+guito t v1.0.0         # commits since v1.0.0
+guito t v1.0.0 -a      # all commits reachable from v1.0.0
+guito tag v0.2.0        # same with alias
+```
+
+---
+
+### `guito cfg` — Show config
+**Alias:** `config`
+
+| Flag | Description |
+|------|-------------|
+| `--path` | Print only the config file path |
+| `--template` | Print only the template string |
+
+```bash
+guito cfg             # show full config (features, types, environments, template)
+guito cfg --path      # /home/user/.config/preguito/config.json
+guito cfg --template  # {{type}}: <message>
+guito config          # same with alias
+```
+
+---
+
+### `guito i` — Init wizard
+**Alias:** `init`
+
+| Flag | Description |
+|------|-------------|
+| `--default` | Skip prompts and write default config immediately |
+
+```bash
+guito i            # interactive setup: choose features, shortcodes, prefix
+guito i --default  # write default config (type-only) without prompts
+guito init         # same with alias
 ```
 
 ## How to Help Users Craft Commits
